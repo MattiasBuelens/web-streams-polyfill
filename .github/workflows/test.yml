@@ -4,17 +4,61 @@ on:
     branches: [master]
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
+# A new push to a pull request supersedes its running tests.
+concurrency:
+  group: test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  gate:
+    name: Decide whether to test
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    # Skip draft pull requests, and allow pushes to skip CI.
+    if: |
+      (github.event_name != 'pull_request' || github.event.pull_request.draft != true) &&
+      (github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]'))
+    outputs:
+      test: ${{ steps.stack.outputs.test }}
+    steps:
+      # Rebasing a stack of pull requests pushes every one of them. Only test the
+      # bottom of the stack (which targets a real branch) and the top (which
+      # contains every change below it), and skip the pull requests in between.
+      - name: Check the pull request's place in its stack
+        id: stack
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            if (!pr || pr.head.repo?.full_name !== pr.base.repo.full_name) {
+              core.setOutput('test', 'true');
+              return;
+            }
+            const { owner, repo } = context.repo;
+            // Is the base branch itself the head of another open pull request?
+            const below = await github.rest.pulls.list({
+              owner, repo, state: 'open', head: `${owner}:${pr.base.ref}`, per_page: 1
+            });
+            // Does another open pull request target this one's head branch?
+            const above = await github.rest.pulls.list({
+              owner, repo, state: 'open', base: pr.head.ref, per_page: 1
+            });
+            if (below.data.length > 0 && above.data.length > 0) {
+              core.notice(`Skipping tests in the middle of a stack: #${above.data[0].number} ` +
+                `is stacked on top of this pull request, and the top of the stack runs them.`);
+              core.setOutput('test', 'false');
+            } else {
+              core.setOutput('test', 'true');
+            }
+
   test-node:
     name: Node ${{ matrix.node-version }}
     runs-on: ubuntu-latest
     strategy:
       matrix:
         node-version: [22, 24, 26]
-    # Skip draft pull requests, and allow pushes to skip CI.
-    if: |
-      (github.event_name != 'pull_request' || github.event.pull_request.draft != true) &&
-      (github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]'))
+    needs: gate
+    if: needs.gate.outputs.test == 'true'
     steps:
       - name: Check out commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -37,9 +81,8 @@ jobs:
   package:
     name: Package
     runs-on: ubuntu-latest
-    if: |
-      (github.event_name != 'pull_request' || github.event.pull_request.draft != true) &&
-      (github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]'))
+    needs: gate
+    if: needs.gate.outputs.test == 'true'
     steps:
       - name: Check out commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -62,9 +105,8 @@ jobs:
   playwright-version:
     name: Detect Playwright version
     runs-on: ubuntu-latest
-    if: |
-      (github.event_name != 'pull_request' || github.event.pull_request.draft != true) &&
-      (github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]'))
+    needs: gate
+    if: needs.gate.outputs.test == 'true'
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
@@ -99,9 +141,6 @@ jobs:
       matrix:
         browser: [chromium, firefox]
         node-version: [ 24 ]
-    if: |
-      (github.event_name != 'pull_request' || github.event.pull_request.draft != true) &&
-      (github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]'))
     steps:
       - name: Check out commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -124,9 +163,8 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    if: |
-      (github.event_name != 'pull_request' || github.event.pull_request.draft != true) &&
-      (github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]'))
+    needs: gate
+    if: needs.gate.outputs.test == 'true'
     outputs:
       benchmark: ${{ steps.filter.outputs.benchmark }}
     steps:
