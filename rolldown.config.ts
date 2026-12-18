@@ -356,7 +356,7 @@ function types(): RolldownOptions {
   return {
     input: 'src/ponyfill.ts',
     tsconfig: 'tsconfig.json',
-    plugins: [dts({ tsconfig: 'tsconfig.json', emitDtsOnly: true, sourcemap: false }), dtsForESM()],
+    plugins: [dts({ tsconfig: 'tsconfig.json', dtsOnly: true, sourcemap: false }), dtsForESM()],
     checks: { circularDependency: false },
     output: { dir: 'types' }
   };
