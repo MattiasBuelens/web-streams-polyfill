@@ -16,9 +16,12 @@ jobs:
       matrix:
         node-version: [22, 24, 26]
     # Skip draft pull requests, and allow pushes to skip CI.
+    # In a stack of pull requests, only test the bottom and the top one.
     if: |
       (github.event_name != 'pull_request' || github.event.pull_request.draft != true) &&
-      (github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]'))
+      (github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]')) &&
+      (github.event.pull_request.stack == null || github.event.pull_request.base.ref == github.event.pull_request.stack.base.ref ||
+        github.event.pull_request.stack.position == github.event.pull_request.stack.size)
     steps:
       - name: Check out commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,7 +46,9 @@ jobs:
     runs-on: ubuntu-latest
     if: |
       (github.event_name != 'pull_request' || github.event.pull_request.draft != true) &&
-      (github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]'))
+      (github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]')) &&
+      (github.event.pull_request.stack == null || github.event.pull_request.base.ref == github.event.pull_request.stack.base.ref ||
+        github.event.pull_request.stack.position == github.event.pull_request.stack.size)
     steps:
       - name: Check out commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -68,7 +73,9 @@ jobs:
     runs-on: ubuntu-latest
     if: |
       (github.event_name != 'pull_request' || github.event.pull_request.draft != true) &&
-      (github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]'))
+      (github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]')) &&
+      (github.event.pull_request.stack == null || github.event.pull_request.base.ref == github.event.pull_request.stack.base.ref ||
+        github.event.pull_request.stack.position == github.event.pull_request.stack.size)
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
@@ -105,7 +112,9 @@ jobs:
         node-version: [ 24 ]
     if: |
       (github.event_name != 'pull_request' || github.event.pull_request.draft != true) &&
-      (github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]'))
+      (github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]')) &&
+      (github.event.pull_request.stack == null || github.event.pull_request.base.ref == github.event.pull_request.stack.base.ref ||
+        github.event.pull_request.stack.position == github.event.pull_request.stack.size)
     steps:
       - name: Check out commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -130,7 +139,9 @@ jobs:
       pull-requests: read
     if: |
       (github.event_name != 'pull_request' || github.event.pull_request.draft != true) &&
-      (github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]'))
+      (github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip ci]')) &&
+      (github.event.pull_request.stack == null || github.event.pull_request.base.ref == github.event.pull_request.stack.base.ref ||
+        github.event.pull_request.stack.position == github.event.pull_request.stack.size)
     outputs:
       benchmark: ${{ steps.filter.outputs.benchmark }}
     steps:
