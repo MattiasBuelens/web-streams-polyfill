@@ -154,7 +154,6 @@ jobs:
             benchmark:
               - 'src/**'
               - 'rolldown.config.ts'
-              - 'tsconfig.json'
               - 'test/benchmark-test/**'
               - '.github/workflows/test.yml'
 

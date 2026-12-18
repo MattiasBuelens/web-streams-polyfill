@@ -1,27 +1,13 @@
 {
+  // Type-checks the build tooling, which runs on Node. src/ has its own tsconfig.json.
   "compilerOptions": {
-    "target": "es2015",
-    "module": "es2015",
-    "moduleResolution": "bundler",
-    "lib": [
-      "es5",
-      "es2015.core",
-      "es2015.promise",
-      "es2015.symbol",
-      "es2015.symbol.wellknown",
-      "es2018.asynciterable"
-    ],
-    "newLine": "lf",
-    "types": [],
+    "target": "esnext",
+    "module": "nodenext",
+    "types": ["node"],
     "strict": true,
-    "stripInternal": true,
-    "declaration": true,
-    "declarationMap": true,
-    "isolatedModules": true,
-    "verbatimModuleSyntax": true,
-    "rootDir": "./src"
+    "noEmit": true
   },
   "include": [
-    "src/"
+    "rolldown.config.ts"
   ]
 }
