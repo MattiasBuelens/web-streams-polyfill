@@ -1,0 +1,13 @@
+{
+  // Type-checks the build tooling, which runs on Node and isn't part of src/.
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "nodenext",
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true
+  },
+  "include": [
+    "rolldown.config.ts"
+  ]
+}
