@@ -117,5 +117,8 @@
     "test/rolldown-test",
     "test/rollup-test",
     "test/webpack-test"
-  ]
+  ],
+  "allowScripts": {
+    "@swc/core@1.16.30": true
+  }
 }
