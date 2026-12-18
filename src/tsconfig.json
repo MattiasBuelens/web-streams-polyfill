@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "es2015",
+    "module": "es2015",
+    "moduleResolution": "bundler",
+    "lib": [
+      "es5",
+      "es2015.core",
+      "es2015.promise",
+      "es2015.symbol",
+      "es2015.symbol.wellknown",
+      "es2018.asynciterable"
+    ],
+    "newLine": "lf",
+    "types": [],
+    "strict": true,
+    "stripInternal": true,
+    "declaration": true,
+    "declarationMap": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "rootDir": "."
+  },
+  "include": [
+    "./"
+  ]
+}

@@ -53,7 +53,7 @@
     "test:bundler:rolldown": "npm test --workspace=test/rolldown-test",
     "test:bundler:rollup": "npm test --workspace=test/rollup-test",
     "test:bundler:webpack": "npm test --workspace=test/webpack-test",
-    "test:types": "tsc -p ./test/types/tsconfig.json",
+    "test:types": "tsc -p ./test/types/tsconfig.json && tsc -p ./tsconfig.json",
     "test:api": "node ./scripts/check-api.mjs",
     "test:package": "publint --strict && attw --pack . --profile node16 --ignore-rules named-exports",
     "test:unit": "cd test/unit && node --test",

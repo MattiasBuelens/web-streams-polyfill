@@ -71,7 +71,7 @@ const outputs: Output[] = [
 function sourceInput(entry: string): InputOptions {
   return {
     input: `src/${entry}.ts`,
-    tsconfig: 'tsconfig.json',
+    tsconfig: 'src/tsconfig.json',
     transform: {
       target: 'es2015',
       define: { DEBUG: String(debug) }
@@ -355,8 +355,8 @@ function dtsForESM(): Plugin {
 function types(): RolldownOptions {
   return {
     input: 'src/ponyfill.ts',
-    tsconfig: 'tsconfig.json',
-    plugins: [dts({ tsconfig: 'tsconfig.json', dtsOnly: true, sourcemap: false }), dtsForESM()],
+    tsconfig: 'src/tsconfig.json',
+    plugins: [dts({ tsconfig: 'src/tsconfig.json', dtsOnly: true, sourcemap: false }), dtsForESM()],
     checks: { circularDependency: false },
     output: { dir: 'types' }
   };
