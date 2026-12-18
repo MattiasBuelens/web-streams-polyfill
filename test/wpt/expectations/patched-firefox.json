@@ -1,8 +1,11 @@
 {
-  "browser": "firefox 157.0",
+  "browser": "firefox 159.0",
   "failures": {
     "piping/abort.any.html": [
       "a rejection from underlyingSink.abort() should be preferred to one from underlyingSource.cancel()"
+    ],
+    "readable-byte-streams/patched-global.any.html": [
+      "Patched then() sees byobRequest after filling all pending pull-into descriptors"
     ],
     "readable-streams/async-iterator.any.html": [
       "Async iterator instances should have the correct list of properties",
