@@ -29,6 +29,7 @@ A few things work differently when a feature is built on top of the built-in str
   Its `readable` and `writable` sides can still be transferred with `postMessage()`, but the `TransformStream` itself can't.
   Transfer `{ readable, writable }` instead, which works with `pipeThrough()` just the same.
 * With `reader.read(view, { min })`, the underlying byte source sees several smaller BYOB requests instead of a single one.
+  If you call `releaseLock()` while such a read is partially filled, the bytes that were already read are lost.
 * A byte stream built on top of the built-in streams is a built-in `ReadableStream` with a default source,
   which reads its chunks from this library's own byte stream. Platform APIs (such as `Response`) read it like any other stream,
   but they can only read it with a default reader, and `postMessage()` transfers it as a stream without a byte source.
