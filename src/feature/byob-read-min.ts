@@ -144,7 +144,14 @@ export function install(classes: StreamClasses = getGlobals()): boolean {
       // Do the same while this read waits for the earlier ones.
       const ctor = view.constructor as ArrayBufferViewConstructor<T>;
       const { byteOffset, byteLength } = view;
-      view = new ctor(TransferArrayBuffer(view.buffer as ArrayBuffer), byteOffset, byteLength / elementSize);
+      let buffer: ArrayBuffer;
+      try {
+        buffer = TransferArrayBuffer(view.buffer as ArrayBuffer);
+      } catch (e) {
+        // The buffer is not transferable, e.g. the memory of a WebAssembly module.
+        return promiseRejectedWith(e);
+      }
+      view = new ctor(buffer, byteOffset, byteLength / elementSize);
     }
     // Register this read before starting it: the native read can call the underlying source's pull() synchronously,
     // and a read() from inside that pull() must wait for this one.

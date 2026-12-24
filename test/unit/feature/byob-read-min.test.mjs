@@ -157,4 +157,14 @@ describe('byob-read-min feature', () => {
     await assert.rejects(reader.read(new Uint8Array(1), { min: 2 }), RangeError);
     await assert.rejects(reader.read(new Uint8Array(1), { min: -1 }), TypeError);
   });
+
+  it('rejects a queued read whose buffer is not transferable', async () => {
+    const { stream, controller } = createStream();
+    const reader = stream.getReader({ mode: 'byob' });
+    const read1 = reader.read(new Uint8Array(2), { min: 2 });
+    const read2 = reader.read(new Uint8Array(new WebAssembly.Memory({ initial: 1 }).buffer));
+    await assert.rejects(read2, TypeError);
+    controller.enqueue(new Uint8Array([1, 2]));
+    assert.deepEqual([...(await read1).value], [1, 2]);
+  });
 });
