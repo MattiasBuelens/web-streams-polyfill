@@ -184,12 +184,16 @@ interface NativeSidesState {
 
 type NativeBackedTransformStream = OwnTransformStream & { _native: NativeSidesState };
 
+// These run on every call of a patched getter or method. For a native object, reading the missing property is much faster
+// than hasOwnProperty(), so do that first.
+
 function IsNativeBackedTransformStream(x: any): x is NativeBackedTransformStream {
-  return typeIsObject(x) && Object.prototype.hasOwnProperty.call(x, '_native');
+  return typeIsObject(x) && x._native !== undefined && Object.prototype.hasOwnProperty.call(x, '_native');
 }
 
 function IsNativeBackedController(x: any): x is TransformStreamDefaultController<any> {
-  return typeIsObject(x) && Object.prototype.hasOwnProperty.call(x, '_controlledTransformStream');
+  return typeIsObject(x) && x._controlledTransformStream !== undefined
+    && Object.prototype.hasOwnProperty.call(x, '_controlledTransformStream');
 }
 
 function SetUpNativeBackedTransformStream(

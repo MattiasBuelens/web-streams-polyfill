@@ -203,6 +203,19 @@ export function createSubclasses(global: any): ExtendNativeExports {
   // They are still instances of the native controller class.
   class TransformStreamDefaultControllerForFeatures extends NativeTransformStreamDefaultController {}
 
+  // A native ReadableStream.from() returns a native stream, so convert it to our subclass.
+  // Define this before installing the features, so `readable-stream-from` can reuse it if it only needs to reject strings.
+  // (If the native one is missing, `readable-stream-from` defines its own, which constructs our subclass.)
+  const nativeFrom = NativeReadableStream.from;
+  if (typeof nativeFrom === 'function') {
+    const { from } = {
+      from(asyncIterable: unknown): any {
+        return adoptReadable(reflectCall(nativeFrom, NativeReadableStream, [asyncIterable]));
+      }
+    };
+    defineMethod(ReadableStream, 'from', from);
+  }
+
   const classes: StreamClasses = {
     ReadableStream,
     WritableStream,
@@ -214,18 +227,6 @@ export function createSubclasses(global: any): ExtendNativeExports {
   // but keep our prototypes.
   const InstalledReadableStream = classes.ReadableStream;
   const InstalledTransformStream = classes.TransformStream;
-
-  // A native ReadableStream.from() returns a native stream.
-  // (If the native one is missing, `readable-stream-from` defines its own, which constructs our subclass.)
-  if (!Object.prototype.hasOwnProperty.call(InstalledReadableStream, 'from') && typeof NativeReadableStream.from === 'function') {
-    const nativeFrom = NativeReadableStream.from;
-    const { from } = {
-      from(asyncIterable: unknown): any {
-        return adoptReadable(reflectCall(nativeFrom, NativeReadableStream, [asyncIterable]));
-      }
-    };
-    defineMethod(InstalledReadableStream, 'from', from);
-  }
 
   function adoptReadable(stream: any): any {
     if (!(stream instanceof ReadableStream) && hasBrand(nativeReadableLocked, stream)) {
