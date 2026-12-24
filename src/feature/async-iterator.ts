@@ -49,11 +49,7 @@ export function install(classes: StreamClasses = getGlobals()): boolean {
   // Capture the methods now, so patching them later doesn't affect our iterators.
   const getReader: (this: ReadableStream) => ReadableStreamDefaultReader = streamProto.getReader;
   const readerProto = Object.getPrototypeOf(reflectCall(getReader, new ReadableStream(), []));
-  const reader: ReaderMethods = {
-    read: readerProto.read,
-    releaseLock: readerProto.releaseLock,
-    cancel: readerProto.cancel
-  };
+  const nativeMethods = getReaderMethods(readerProto);
   const iteratorPrototype = createIteratorPrototype();
 
   const { values } = {
@@ -61,14 +57,21 @@ export function install(classes: StreamClasses = getGlobals()): boolean {
       const { preventCancel } = convertIteratorOptions(options as any, 'First parameter');
       // This also checks that `this` is a ReadableStream, and that it's not locked.
       const streamReader = reflectCall(getReader, this, []);
+      // The readable-byte-streams feature gives the readers of its byte streams their own prototype and methods.
+      const streamReaderProto = Object.getPrototypeOf(streamReader);
+      const methods = streamReaderProto === readerProto ? nativeMethods : getReaderMethods(streamReaderProto);
       const iterator = Object.create(iteratorPrototype);
-      iterators.set(iterator, new AsyncIteratorState(streamReader, preventCancel, reader));
+      iterators.set(iterator, new AsyncIteratorState(streamReader, preventCancel, methods));
       return iterator;
     }
   };
   defineMethod(streamProto, 'values', values);
   defineMethod(streamProto, Symbol.asyncIterator, values);
   return true;
+}
+
+function getReaderMethods({ read, releaseLock, cancel }: ReaderMethods): ReaderMethods {
+  return { read, releaseLock, cancel };
 }
 
 // https://tc39.es/ecma262/#sec-asynciteratorprototype
