@@ -53,7 +53,8 @@ process.on('unhandledRejection', (reason) => {
 
 if (featureInstaller) {
   // Node implements every feature already, so hide the native ones first.
-  hideNativeFeatures(globalThis);
+  // Keep its ReadableStream.from() if possible, so installAll() can reuse it, except in the --force and --hide-bytes runs.
+  hideNativeFeatures(globalThis, { keepFrom: !force && !noBytes });
   if (noBytes) {
     hideByteStreams(globalThis);
   }
@@ -70,7 +71,8 @@ if (featureInstaller) {
 
 if (extendNativeModule) {
   // Node implements every feature already, so hide the native ones first.
-  hideNativeFeatures(globalThis);
+  // (Keep its ReadableStream.from(), so we test that the streams it returns are converted.)
+  hideNativeFeatures(globalThis, { keepFrom: true });
   // Replace the global classes with their subclasses, and check that the features were installed on them.
   installExtendNativeGlobals(globalThis, await import(extendNativeModule));
   if (typeof ReadableStream.from !== 'function' || typeof ReadableStream.prototype.values !== 'function') {

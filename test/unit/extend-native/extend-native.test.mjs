@@ -107,6 +107,7 @@ describe('web-streams-polyfill/extend-native', () => {
   it('converts the streams returned by its own methods', async () => {
     const stream = extendNative.ReadableStream.from(['a', 'b']);
     assert.ok(stream instanceof extendNative.ReadableStream);
+    assert.throws(() => extendNative.ReadableStream.from('ab'), TypeError);
 
     const [branch1, branch2] = stream.tee();
     assert.ok(branch1 instanceof extendNative.ReadableStream);

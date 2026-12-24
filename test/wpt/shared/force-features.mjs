@@ -3,9 +3,13 @@
 
 /**
  * Removes or hides the native features, so that installAll() installs all of them.
+ * With `keepFrom`, this keeps a native ReadableStream.from() that accepts strings,
+ * so that installAll() wraps it instead of installing our own implementation.
  */
-export function hideNativeFeatures(global) {
-  delete global.ReadableStream.from;
+export function hideNativeFeatures(global, { keepFrom = false } = {}) {
+  if (!keepFrom) {
+    delete global.ReadableStream.from;
+  }
   delete global.ReadableStream.prototype.values;
   delete global.ReadableStream.prototype[Symbol.asyncIterator];
 
