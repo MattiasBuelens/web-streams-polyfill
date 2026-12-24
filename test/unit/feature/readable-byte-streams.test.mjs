@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { check, install } from 'web-streams-polyfill/feature/readable-byte-streams';
+import { install as installAsyncIterator } from 'web-streams-polyfill/feature/async-iterator';
 
 const NativeReadableStream = globalThis.ReadableStream;
 
@@ -334,5 +335,30 @@ describe('readable-byte-streams feature', () => {
     controller.enqueue(new Uint8Array([1, 2]));
     const { value } = await stream.getReader({ mode: 'byob' }).read(new Uint8Array(2));
     assert.deepEqual([...value], [1, 2]);
+  });
+
+  it('works with the async-iterator feature', async () => {
+    const classes = createClasses();
+    // Hide the native async iterator (like Safari before 27).
+    Object.defineProperties(classes.ReadableStream.prototype, {
+      values: { value: undefined, configurable: true },
+      [Symbol.asyncIterator]: { value: undefined, configurable: true }
+    });
+    assert.equal(install(classes), true);
+    assert.equal(installAsyncIterator(classes), true);
+
+    const stream = new classes.ReadableStream({
+      type: 'bytes',
+      start(c) {
+        c.enqueue(new Uint8Array([1, 2]));
+        c.enqueue(new Uint8Array([3]));
+      }
+    });
+    const iterator = stream.values({ preventCancel: true });
+    assert.deepEqual([...(await iterator.next()).value], [1, 2]);
+    await iterator.return();
+    // The remaining bytes are still available to a BYOB reader.
+    const { value } = await stream.getReader({ mode: 'byob' }).read(new Uint8Array(2));
+    assert.deepEqual([...value], [3]);
   });
 });
