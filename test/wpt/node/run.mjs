@@ -3,7 +3,6 @@
 
 import path from 'node:path';
 import fs from 'node:fs/promises';
-import micromatch from 'micromatch';
 import wptRunner from 'wpt-runner';
 import consoleReporter from 'wpt-runner/lib/console-reporter.js';
 import { FilteringReporter } from '../shared/filtering-reporter.mjs';
@@ -13,7 +12,8 @@ import {
   ignoredFailuresBase,
   ignoredFailuresMinified,
   ignoredFailuresES5,
-  mergeIgnoredFailures
+  mergeIgnoredFailures,
+  globMatcher
 } from '../shared/exclusions.mjs';
 
 // wpt-runner does not yet support unhandled rejection tracking a la
@@ -102,8 +102,8 @@ async function runTests(entryFile, { includedTests = ['**/*.html'], excludedTest
   const wptPath = path.resolve(import.meta.dirname, '../../web-platform-tests');
   const testsPath = path.resolve(wptPath, 'streams');
 
-  const includeMatcher = micromatch.matcher(includedTests);
-  const excludeMatcher = micromatch.matcher(excludedTests);
+  const includeMatcher = globMatcher(includedTests);
+  const excludeMatcher = globMatcher(excludedTests);
   const workerTestPattern = /\.(?:dedicated|shared|service)worker(?:\.https)?\.html$/;
 
   const reporter = new FilteringReporter(consoleReporter, ignoredFailures);

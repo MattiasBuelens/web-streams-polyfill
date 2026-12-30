@@ -2,7 +2,6 @@ import path from 'node:path';
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import { promisify } from 'node:util';
-import micromatch from 'micromatch';
 import { chromium, firefox } from 'playwright';
 import minimist from 'minimist';
 import { setupServer } from './server.mjs';
@@ -14,7 +13,8 @@ import {
   mergeIgnoredFailures,
   ignoredFailuresBase,
   ignoredFailuresMinified,
-  ignoredFailuresES5
+  ignoredFailuresES5,
+  globMatcher
 } from '../shared/exclusions.mjs';
 
 const serverCloseAsync = promisify(http.Server.prototype.close);
@@ -81,8 +81,8 @@ async function runTests({ entryFile, includedTests, excludedTests, ignoredFailur
   const testsBase = '/streams/';
   const testsPath = path.resolve(wptPath, 'streams');
 
-  const includeMatcher = micromatch.matcher(includedTests);
-  const excludeMatcher = micromatch.matcher(excludedTests);
+  const includeMatcher = globMatcher(includedTests);
+  const excludeMatcher = globMatcher(excludedTests);
   const workerTestPattern = /\.(?:dedicated|shared|service)worker(?:\.https)?\.html$/;
   const testPaths = (await readTestPaths(testsPath)).filter((testPath) => {
     // Ignore the worker versions

@@ -101,7 +101,6 @@
     "eslint": "^10.1.0",
     "eslint-scope": "^9.1.2",
     "globals": "^17.4.0",
-    "micromatch": "^4.0.8",
     "minimist": "^1.2.8",
     "playwright": "^1.60.0",
     "publint": "^0.3.25",
