@@ -1,3 +1,5 @@
+import path from 'node:path';
+
 export const excludedTestsBase = [
   // We cannot detect non-transferability, and Node's WebAssembly.Memory is also not marked as such.
   'readable-byte-streams/non-transferable-buffers.any.html',
@@ -82,4 +84,8 @@ export function mergeIgnoredFailures(left, right) {
     result[key] = [...(result[key] || []), ...right[key]];
   }
   return result;
+}
+
+export function globMatcher(patterns) {
+  return testPath => patterns.some(pattern => path.matchesGlob(testPath, pattern));
 }
