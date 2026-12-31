@@ -10,7 +10,7 @@
     "web-streams-polyfill": "*"
   },
   "devDependencies": {
-    "webpack": "^5.113.0",
+    "webpack": "^5.114.2",
     "webpack-cli": "^7.3.3"
   }
 }
